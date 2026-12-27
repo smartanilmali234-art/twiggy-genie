@@ -2,17 +2,31 @@ services:
   - type: web
     name: twiggy-genie
     runtime: docker
-    plan: free
+    plan: 0.5c-512mb
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /
     autoDeployTrigger: commit
+    disk:
+      name: twiggy-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
+      - key: TWIGGY_DB
+        value: /var/data/twiggy.db
+      - key: LIVE_ORDERS
+        value: "1"
       - key: LLM_BASE_URL
         sync: false
       - key: LLM_API_KEY
         sync: false
       - key: LLM_MODEL
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
       - key: STAFF_KEY
         generateValue: true

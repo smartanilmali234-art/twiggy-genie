@@ -43,7 +43,7 @@ async function home(){
     if(n!==drawn)return;
     grid.replaceChildren(...rows.map(r=>h('a',{className:'card'+(r.open?'':' closed'),href:'#/r/'+r.id},
       tile(r.cuisine),h('h3',{textContent:r.name}),
-      h('span',{className:'tag',textContent:'★ '+r.rating}),' '+(r.open?r.eta_minutes+' min':'Closed now'),
+      h('span',{className:'tag',textContent:'★ '+r.rating+(r.review_count?' · '+r.review_count+' reviews':' · listed score')}),' '+(r.open?r.eta_minutes+' min':'Closed now'),
       line(r.cuisine+' · from ₹'+r.from_price,'muted'))));
     if(!rows.length)grid.replaceChildren(line('No restaurant matches. Try another search.'));
   };
@@ -60,9 +60,9 @@ async function setQty(id,quantity){await api('/cart','PUT',{dish_id:id,quantity}
 const stepper=(id,q)=>h('span',{},button('−',()=>setQty(id,q-1),'ghost'),' '+q+' ',button('+',()=>setQty(id,q+1),'ghost'));
 
 async function restaurant(id){
-  const {restaurant:r,dishes,reviews}=await api('/restaurants/'+id+'/menu');
+  const {restaurant:r,dishes,reviews,review_average,review_count}=await api('/restaurants/'+id+'/menu');
   const inCart=Object.fromEntries(me.cart.items.map(i=>[i.dish_id,i.quantity]));
-  $('view').replaceChildren(h('h1',{textContent:r.name}),line('★ '+r.rating+' · '+r.cuisine+' · '+r.open_hours+(r.open?'':' · Closed now'),'muted'),
+  $('view').replaceChildren(h('h1',{textContent:r.name}),line('★ '+(review_count?review_average:r.rating)+' · '+(review_count?review_count+' customer reviews':'listed score')+' · '+r.cuisine+' · '+r.open_hours+(r.open?'':' · Closed now'),'muted'),
     ...dishes.map(d=>{
       let action=stepper(d.id,inCart[d.id]||0);
       if(!inCart[d.id])action=button('Add',async()=>{
@@ -73,7 +73,7 @@ async function restaurant(id){
       return h('div',{className:'card row'+(d.blocked?' closed':'')},h('div',{},h('b',{textContent:(d.veg_type==='veg'?'🟢 ':d.veg_type==='egg'?'🟡 ':'🔴 ')+d.name}),
         line('₹'+d.price+' · ★ '+d.rating+' · '+d.eta_minutes+' min · spice '+d.spice_level+'/5'),
         line(d.blocked||(d.allergens.length?'Contains: '+d.allergens.join(', '):'No listed allergens'),'muted')),action);
-    }),h('h3',{textContent:'Customer reviews'}),...(reviews.length?reviews.map(v=>line('★ '+v.rating+'  '+v.text,'card')):[line('No reviews yet.','muted')]));
+    }),h('h3',{textContent:review_count?'Customer reviews · '+review_count:'Customer reviews'}),...(reviews.length?reviews.map(v=>line('★ '+v.rating+'  '+v.text,'card')):[line('No reviews yet.','muted')]));
 }
 async function cart(){
   const c=me.cart;
@@ -96,9 +96,12 @@ async function cart(){
         if(payment.value==='razorpay'){
           const p=await api('/pay/start','POST',{confirmation_code:q.confirmation_code,large_order_confirmed:big,address:address.value});
           if(!window.Razorpay)await new Promise((ok,no)=>document.head.append(h('script',{src:'https://checkout.razorpay.com/v1/checkout.js',onload:ok,onerror:()=>no(new Error('Could not load the payment page'))})));
-          new Razorpay({key:p.key_id,order_id:p.razorpay_order_id,amount:p.amount,currency:'INR',name:'Twiggy',handler:async r=>{
+          const checkout=new Razorpay({key:p.key_id,order_id:p.razorpay_order_id,amount:p.amount,currency:'INR',name:'Twiggy',description:'Food order',
+            modal:{ondismiss:()=>toast('Payment cancelled. No order was placed.')},handler:async r=>{
             try{await api('/pay/verify','POST',r);location.hash='#/orders'}catch(e){alert(e.message)}
-            await render()}}).open();
+            await render()}});
+          checkout.on('payment.failed',r=>toast(r.error?.description||'Payment failed. No order was placed.'));
+          checkout.open();
           return;
         }
         await api('/approve','POST',{confirmation_code:q.confirmation_code,large_order_confirmed:big,address:address.value,payment:payment.value});
@@ -108,7 +111,7 @@ async function cart(){
 const STAGES=['placed','accepted','preparing','ready','out for delivery','delivered'];
 let riders={}, signature='';
 const sign=()=>JSON.stringify(me.orders.map(o=>[o.order_id,o.status,o.review]));
-const between=o=>[0,1].map(i=>o.from[i]+(o.to[i]-o.from[i])*o.progress);
+const between=o=>o.rider_location||[0,1].map(i=>o.from[i]+(o.to[i]-o.from[i])*o.progress);
 function reviewForm(o){
   const rating=h('select',{},...[5,4,3,2,1].map(n=>h('option',{textContent:n}))),text=h('input',{placeholder:'Write a review'});
   return h('div',{},rating,' ',text,' ',button('Send review',async()=>{await api('/orders/'+o.order_id+'/review','POST',{rating:+rating.value,text:text.value});await render()}));
@@ -132,8 +135,8 @@ async function orders(){
     const m=L.map(box).fitBounds([o.from,o.to],{padding:[30,30]});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(m);
     L.circleMarker(o.from,{color:'#e8590c'}).bindTooltip('Restaurant').addTo(m);
-    L.circleMarker(o.to,{color:'#2b8a3e'}).bindTooltip('You (city centre)').addTo(m);
-    riders[o.order_id]=L.circleMarker(between(o),{color:'#1c7ed6',radius:8}).bindTooltip('Rider (simulated)').addTo(m);
+    L.circleMarker(o.to,{color:'#2b8a3e'}).bindTooltip(o.address_assumed?'Delivery address estimate':'Delivery location').addTo(m);
+    riders[o.order_id]=L.circleMarker(between(o),{color:'#1c7ed6',radius:8}).bindTooltip(o.rider_location?'Rider (live GPS)':'Rider (estimated)').addTo(m);
   }
 }
 async function live(){
@@ -146,15 +149,23 @@ async function live(){
   for(const o of me.orders)riders[o.order_id]?.setLatLng(between(o));
 }
 async function profile(){
-  const p=me.profile||{diet:'veg',city:'Bengaluru',allergens:[],budget:null};
+  const p=me.profile||{diet:'veg',city:'Bengaluru',allergens:[],budget:null,address_assumed:true};
   const diet=h('select',{},...['veg','jain','egg','nonveg'].map(v=>h('option',{textContent:v})));diet.value=p.diet;
   const city=h('select',{},...CITIES.map(v=>h('option',{textContent:v})));city.value=p.city;
   const allergens=h('input',{placeholder:'Allergies, e.g. peanut, dairy',value:p.allergens.join(', ')});
   const budget=h('input',{type:'number',placeholder:'Budget in ₹ (optional)',value:p.budget||''});
+  const profileData=()=>({diet:diet.value,city:city.value,budget:+budget.value||null,allergens:allergens.value.split(',').map(s=>s.trim()).filter(Boolean),lat:p.city===city.value?p.lat??null:null,lng:p.city===city.value?p.lng??null:null});
+  const useLocation=button('Use my current location',async()=>{
+    if(!navigator.geolocation)throw new Error('This browser does not provide location access');
+    const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000}));
+    await saveProfile({...profileData(),lat:pos.coords.latitude,lng:pos.coords.longitude});
+    await render();toast('Delivery location saved');
+  },'ghost');
   $('view').replaceChildren(h('form',{className:'card',onsubmit:e=>{e.preventDefault();guard(async()=>{
-      await saveProfile({diet:diet.value,city:city.value,budget:+budget.value||null,allergens:allergens.value.split(',').map(s=>s.trim()).filter(Boolean)});
+      await saveProfile(profileData());
       location.hash='#/';await render()})()}},
-    h('h2',{textContent:'Your food profile'}),diet,city,allergens,budget,h('button',{textContent:'Save'})),
+    h('h2',{textContent:'Your food profile'}),diet,city,allergens,budget,
+    line(p.address_assumed?'Delivery map uses the city center. Save your device location for more accurate tracking.':'Delivery map uses your saved device location.','muted'),useLocation,h('button',{textContent:'Save'})),
     h('details',{className:'card'},h('summary',{textContent:'Connect another AI assistant (MCP)'}),line(location.origin+'/mcp'),line(me.mcp_token),
       button('Log out',()=>{sessionStorage.clear();location.reload()},'ghost')));
 }
@@ -170,7 +181,7 @@ $('city').append(...CITIES.map(c=>h('option',{textContent:c})));
 $('city').onchange=guard(async()=>{
   if(!me?.profile)return;
   if(me.cart.items.length&&!confirm('Changing city empties your cart. Continue?')){$('city').value=me.profile.city;return}
-  await saveProfile({...me.profile,city:$('city').value});location.hash='#/';await render();
+  await saveProfile({...me.profile,city:$('city').value,lat:null,lng:null});location.hash='#/';await render();
 });
 $('fab').onclick=()=>{miniCart();$('genie').hidden=false;$('fab').hidden=true};
 $('close').onclick=()=>{$('genie').hidden=true;$('fab').hidden=false};

@@ -1,7 +1,7 @@
 # Twiggy Genie: order food from any AI assistant, over MCP
 
 ## Deploy with Docker or Render
-The repository includes a `Dockerfile` and Render Blueprint in `render.yaml`. Deploy the repository root on Render using the Docker runtime. The Blueprint uses a Free web service and generates `STAFF_KEY`; it prompts for optional LLM settings. The local SQLite file is ephemeral on the Free plan and can be lost after a restart or redeploy. Add payment credentials in Render's environment settings; never commit real credentials. The container listens on Render's `PORT` and serves both the API and frontend.
+The repository includes a `Dockerfile` and Render Blueprint in `render.yaml`. Deploy the repository root on Render using the Docker runtime. The Blueprint uses a paid `0.5c-512mb` service and a 1 GB persistent disk for SQLite; Render charges for paid compute and disk. It sets `LIVE_ORDERS=1` so staff control order status, generates `STAFF_KEY`, and prompts for optional LLM and Razorpay credentials. Add live Razorpay credentials only in Render's environment settings; never commit them. In Razorpay, configure a `payment.captured` webhook to `https://YOUR-SERVICE.onrender.com/pay/webhook` and set its webhook secret in Render. The container listens on Render's `PORT` and serves the API, frontend, and staff dashboards.
 
 To run the container locally:
 ```bash
@@ -57,13 +57,16 @@ Six cities, restaurant search, cuisine filters and sorting, menus with blocked d
 ## Staff dashboards
 Set a key before starting the server (`export STAFF_KEY=choose-one`, PowerShell `$env:STAFF_KEY="choose-one"`), then open http://127.0.0.1:8000/staff. Without it, the dashboards are off.
 Restaurant: accepted, preparing, ready. Delivery partner: out for delivery, delivered. Untouched orders move on a demo clock.
+On HTTPS, the delivery dashboard can publish the partner's browser GPS while an order is out for delivery. Customers see those live coordinates on the order map. Keep the dashboard open and allow location access during delivery.
 
 ## Payments, coupons, map, photos
 - Online payment uses Razorpay when keys are set (below); otherwise UPI is a demo.
 - Coupons: `TWIGGY50` (Rs 50 off from Rs 300), `WELCOME10` (10%, up to Rs 100).
-- Map: Leaflet and OpenStreetMap (needs internet). The rider position is simulated.
+- Map: Leaflet and OpenStreetMap (needs internet). Customer location uses the saved device location when available; delivery partner GPS updates the rider marker over live events. Without GPS, the rider marker is estimated.
 - Photos: none included. Add your own or freely licensed images as `frontend/images/biryani.jpg`, `south-indian.jpg` and so on.
 - Reviews: one per delivered order. They are never sent to the AI assistant.
+
+The bundled restaurants and menus are sample catalog data. Orders are managed by this app's staff dashboard; this project is not connected to Swiggy/Zomato merchant systems or an external restaurant network. Replace the sample catalog and onboard the restaurants and delivery partners you operate before taking marketplace orders.
 
 ## Demo
 1. Sign up, then save: veg, Bengaluru, allergy `peanut`.
@@ -76,11 +79,12 @@ Restaurant: accepted, preparing, ready. Delivery partner: out for delivery, deli
 Allergen and diet checks on every step; restaurant descriptions dropped at load; assistants can only tighten a profile; second confirmation above Rs 2000; no duplicate orders.
 
 ## Limits
-- Accounts and orders are saved in `backend/twiggy.db`; carts and logins reset on restart.
+- Accounts and orders are saved in SQLite; Render mounts a 1 GB persistent disk at `/var/data`. Carts and browser logins reset on restart.
 - One server process only. No rate limiting; use HTTPS if deployed.
 - One shared staff key covers all restaurants and partners.
-- Delivery status follows a demo clock unless staff update it.
-- The address is stored with the order; delivery time is estimated from the city centre.
+- Local delivery status follows a demo clock; Render sets `LIVE_ORDERS=1` so staff advance orders.
+- The address is stored with the order; delivery time is estimated from the restaurant and saved device coordinates.
+- Razorpay charges the one configured merchant account. Restaurant split settlements and external restaurant dispatch integrations are not included.
 - `eval.py` tests the rules and simple agent, not an AI model.
 
 ## Real payments (Razorpay)

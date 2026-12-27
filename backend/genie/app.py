@@ -46,6 +46,8 @@ class Profile(BaseModel):
     city: str
     allergens: list[str] = []
     budget: int | None = None
+    lat: float | None = None
+    lng: float | None = None
 
 class Item(BaseModel):
     dish_id: str
@@ -65,6 +67,10 @@ class Paid(BaseModel):
 class Review(BaseModel):
     rating: int
     text: str = ""
+
+class Location(BaseModel):
+    lat: float
+    lng: float
 
 class Message(BaseModel):
     text: str
@@ -112,7 +118,8 @@ def me(u=Depends(user)):
 
 def state(s):
     """Changes whenever the cart or any order changes, whoever changed it."""
-    view = [s.view_cart(), s.profile, [(t["order_id"], t["status"], round(t["progress"], 2), t["review"])
+    view = [s.view_cart(), s.profile, [(t["order_id"], t["status"], round(t["progress"], 2),
+                                        t["rider_location"], t["review"])
             for t in (s.track(o["order_id"]) for o in list(s.orders.values()))]]
     return hashlib.sha256(json.dumps(view).encode()).hexdigest()[:16]
 
@@ -134,12 +141,28 @@ async def events(request: Request, u=Depends(user)):
 
 @app.get("/restaurants")
 def restaurants(q: str = "", cuisine: str = "", sort: str = "rating", u=Depends(user)):
-    return u["session"].browse(q, cuisine, sort)
+    rows = u["session"].browse(q, cuisine, sort)
+    scores = {}
+    for account in users.users.values():
+        for order in account["session"].orders.values():
+            review = order.get("review")
+            if review:
+                scores.setdefault(order["restaurant_id"], []).append(review["rating"])
+    for row in rows:
+        ratings = scores.get(row["id"], [])
+        row["review_count"] = len(ratings)
+        if ratings:
+            row["rating"] = round(sum(ratings) / len(ratings), 1)
+    if sort == "rating":
+        rows.sort(key=lambda row: (not row["open"], -row["rating"], row["id"]))
+    return rows
 @app.get("/restaurants/{rid}/menu")
 def menu(rid: str, u=Depends(user)):
     reviews = [o["review"] for v in users.users.values() for o in v["session"].orders.values()
                if o.get("restaurant_id") == rid and o.get("review")]
-    return {**u["session"].full_menu(rid), "reviews": reviews[-20:]}
+    average = round(sum(r["rating"] for r in reviews) / len(reviews), 1) if reviews else None
+    return {**u["session"].full_menu(rid), "reviews": reviews[-20:],
+            "review_average": average, "review_count": len(reviews)}
 @app.get("/dishes")
 def dishes(q: str = "", max_price: int | None = None, u=Depends(user)): return u["session"].search(q, max_price)
 @app.put("/cart")
@@ -198,6 +221,13 @@ def advance(oid: str, to: str):
     for v in users.users.values():
         if any(o["order_id"] == oid for o in v["session"].orders.values()):
             return v["session"].advance(oid, to)
+    raise Refused("no such order")
+
+@app.post("/staff/orders/{oid}/location", dependencies=[Depends(staff)])
+def rider_location(oid: str, location: Location):
+    for v in users.users.values():
+        if any(o["order_id"] == oid for o in v["session"].orders.values()):
+            return v["session"].set_rider_location(oid, location.lat, location.lng)
     raise Refused("no such order")
 
 @app.get("/staff")

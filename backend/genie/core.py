@@ -250,7 +250,8 @@ class Session:
                 raise Refused("payment must be cod, or paid online through Razorpay")
             r, p = RESTAURANTS[DISHES[next(iter(self.cart))]["restaurant_id"]], self.profile
             order = {"payment": payment, "payment_id": payment_id, "discount": q["discount"], "restaurant_id": r["id"],
-                     "from": [r["lat"], r["lng"]], "to": [p["lat"], p["lng"]], "order_id": "O-" + secrets.token_hex(4), "items": q["items"], "total": q["total"],
+                     "from": [r["lat"], r["lng"]], "to": [p["lat"], p["lng"]],
+                     "address_assumed": p["address_assumed"], "order_id": "O-" + secrets.token_hex(4), "items": q["items"], "total": q["total"],
                      "eta_minutes": q["eta_minutes"], "address": address[:200], "placed_at": time.time(), "cancelled": False}
             self.orders[confirmation_code] = order
             self.cart, self.quote = {}, None
@@ -269,7 +270,7 @@ class Session:
         status = "cancelled" if o["cancelled"] else STAGES[stage]
         start = o.get("stage_at") or o["placed_at"] + CLOCK[3]
         keys = ("order_id", "items", "total", "eta_minutes", "address", "payment", "discount",
-                "restaurant_id", "from", "to", "review")
+                "restaurant_id", "from", "to", "address_assumed", "rider_location", "location_at", "review")
         return {**{k: o.get(k) for k in keys}, "status": status,
                 "progress": min(max((now - start) / 45, 0), 1) if status == "out for delivery" else 0}
 
@@ -292,6 +293,15 @@ class Session:
             if status == "cancelled" or to not in STAGES or STAGES.index(to) != STAGES.index(status) + 1:
                 raise Refused(f"cannot move from {status} to {to}")
             self._order(order_id).update(stage=STAGES.index(to), stage_at=time.time())
+        return self.track(order_id)
+
+    def set_rider_location(self, order_id, lat, lng):
+        if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+            raise Refused("invalid GPS coordinates")
+        with self._lock:
+            if self.track(order_id)["status"] != "out for delivery":
+                raise Refused("GPS updates are only accepted while an order is out for delivery")
+            self._order(order_id).update(rider_location=[lat, lng], location_at=time.time())
         return self.track(order_id)
 
     def review(self, order_id, rating, text=""):
