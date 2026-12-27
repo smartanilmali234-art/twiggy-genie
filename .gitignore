@@ -1,5 +1,9 @@
 ﻿# Local environment and credentials
 .env
+.env.*
+!.env.example
+.venv/
+venv/
 __pycache__/
 *.py[cod]
 backend/twiggy.db

@@ -1,7 +1,14 @@
 # Twiggy Genie: order food from any AI assistant, over MCP
 
-## Deploy on Vercel
-Set Vercel's Root Directory to `.` (the repository root) and leave the framework preset on FastAPI. `pyproject.toml` selects `backend.genie.app:app`; root `requirements.txt` installs the runtime dependencies and `.python-version` selects Python 3.12. Then redeploy the latest commit.
+## Deploy with Docker or Render
+The repository includes a `Dockerfile` and Render Blueprint in `render.yaml`. Deploy the repository root on Render using the Docker runtime. Copy the keys you need from `.env.example` into the service's environment settings; never commit real credentials. The container listens on Render's `PORT` and serves both the API and frontend.
+
+To run the container locally:
+```bash
+cp .env.example .env
+docker build -t twiggy-genie .
+docker run --rm -p 8000:8000 --env-file .env twiggy-genie
+```
 
 The assistant can search and fill the cart, but **only the user can approve an order**, on the Twiggy web page. The MCP token cannot approve.
 
