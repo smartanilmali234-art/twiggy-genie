@@ -6,5 +6,7 @@
 venv/
 __pycache__/
 *.py[cod]
-backend/twiggy.db
+.pytest_cache/
+*.db
+*.sqlite*
 .vscode/

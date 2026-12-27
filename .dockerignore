@@ -3,10 +3,12 @@
 .env
 .env.*
 !.env.example
-venv
-.venv
-__pycache__
+venv/
+.venv/
+__pycache__/
 **/__pycache__
+.pytest_cache/
+**/.pytest_cache/
 *.py[cod]
-backend/twiggy.db
-backend/.env
+*.db
+*.sqlite*

@@ -1,7 +1,7 @@
 # Twiggy Genie: order food from any AI assistant, over MCP
 
 ## Deploy with Docker or Render
-The repository includes a `Dockerfile` and Render Blueprint in `render.yaml`. Deploy the repository root on Render using the Docker runtime. Copy the keys you need from `.env.example` into the service's environment settings; never commit real credentials. The container listens on Render's `PORT` and serves both the API and frontend.
+The repository includes a `Dockerfile` and Render Blueprint in `render.yaml`. Deploy the repository root on Render using the Docker runtime. The Blueprint uses a Free web service and generates `STAFF_KEY`; it prompts for optional LLM settings. The local SQLite file is ephemeral on the Free plan and can be lost after a restart or redeploy. Add payment credentials in Render's environment settings; never commit real credentials. The container listens on Render's `PORT` and serves both the API and frontend.
 
 To run the container locally:
 ```bash
