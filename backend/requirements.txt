@@ -1,0 +1,5 @@
+mcp>=2.4,<3
+fastapi
+uvicorn
+httpx
+pytest

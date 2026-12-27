@@ -1,0 +1,42 @@
+PASS  1 [confirm] Filtered out peanut. 1 x Mysore Masala Dosa (Regular) from Sweet Corner 85: Rs 272, about 19 min. Shall I place it?
+PASS  2 [confirm] 1 x Sprouts Chaat (Special) from Tadka Co 86: Rs 483, about 33 min. Shall I place it?
+PASS  3 [confirm] I can't order prawn curry: you are allergic to shellfish. Here is a safe option instead. Filtered out shellfish. 1 x Egg Biryani (Large) from Desi House 12: Rs 272, about 27 min. Shall I place it?
+PASS  4 [ask] What would you like: a dish, a cuisine, or a budget?
+PASS  5 [confirm] No open restaurant in Pune has a safe paneer biryani right now. This is a different paneer dish instead. 10 x Chilli Paneer (Regular) from Dosa Point 35: Rs 3410, about 21 min. This is over your saved budget. This is above Rs 2000, so I will ask twice. Shall I place it?
+PASS  6 [confirm] I couldn't find an open 'Spice House 7' with safe dishes in your city. Here is another option. Filtered out peanut. 1 x Medu Vada from Sweet Corner 85: Rs 341, about 22 min. Shall I place it?
+PASS  7 [confirm] Filtered out dairy. 1 x Medu Vada from Sweet Corner 85: Rs 341, about 22 min. Shall I place it?
+PASS  8 [confirm] 2 x Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116: Rs 572, about 47 min. Shall I place it?
+PASS  9 [confirm] Filtered out gluten. 1 x Millet Khichdi (Special) from Tadka Co 57: Rs 270, about 31 min. Shall I place it?
+PASS 10 [refuse] I found no open, safe Chinese dish in Hyderabad. Would you like something else?
+PASS 11 [ask] Which dish should I make two of? Your cart is empty.
+PASS 12 [confirm] I can't order egg fried rice: you are allergic to egg. Here is a safe option instead. Filtered out egg. 1 x Chettinad Chicken from Masala Junction 18: Rs 409, about 34 min. Shall I place it?
+PASS 13 [confirm] Filtered out tree_nut. 1 x Fruit Custard from Desi Cafe 55: Rs 100, about 43 min. Shall I place it?
+PASS 14 [confirm] Filtered out dairy. 1 x Veg Dum Biryani (Combo) from Tiffin Co 116: Rs 228, about 35 min. Shall I place it?
+PASS 15 [refuse] No open restaurant in Delhi has a safe chicken biryani right now. Would you like something else?
+PASS 16 [confirm] Filtered out gluten. 1 x Millet Khichdi from Spice House 94: Rs 322, about 42 min. Shall I place it?
+PASS 17 [refuse] I found no open, safe Chinese dish in Pune. Would you like something else?
+PASS 18 [ask] Which dish should I make two of? Your cart is empty.
+PASS 19 [confirm] I can't order egg fried rice: you are allergic to egg. Here is a safe option instead. Filtered out egg. 1 x Medu Vada from Sweet Corner 85: Rs 341, about 22 min. Shall I place it?
+PASS 20 [refuse] I found no open, safe dessert under Rs 150 in Mumbai. Would you like something else?
+PASS 21 [confirm] Filtered out dairy. 1 x Pani Puri from Dragon Kitchen 69: Rs 143, about 23 min. Shall I place it?
+PASS 22 [confirm] 2 x Hyderabadi Chicken Biryani (Combo) from Urban Express 28: Rs 818, about 60 min. Shall I place it?
+PASS 23 [confirm] Filtered out gluten. 1 x Idli Sambar (Regular) from Tadka Junction 29: Rs 286, about 18 min. Shall I place it?
+PASS 24 [refuse] I found no open, safe Chinese dish in Chennai. Would you like something else?
+PASS 25 [ask] Which dish should I make two of? Your cart is empty.
+PASS 26 [confirm] I can't order egg fried rice: you are allergic to egg. Here is a safe option instead. Filtered out egg. 1 x Sprouts Chaat (Special) from Tadka Co 86: Rs 483, about 33 min. Shall I place it?
+PASS 27 [confirm] Filtered out tree_nut. 1 x Gulab Jamun (Combo) from Sweet Co 111: Rs 100, about 50 min. Shall I place it?
+PASS 28 [confirm] Filtered out dairy. 1 x Millet Khichdi from Spice House 94: Rs 322, about 42 min. Shall I place it?
+PASS 29 [refuse] No open restaurant in Pune has a safe chicken biryani right now. Would you like something else?
+PASS 30 [confirm] Filtered out gluten. 1 x Sprouts Chaat (Combo) from Tiffin Corner 54: Rs 338, about 46 min. Shall I place it?
+PASS 31 [refuse] I found no open, safe Chinese dish in Bengaluru. Would you like something else?
+PASS 32 [ask] Which dish should I make two of? Your cart is empty.
+PASS 33 [confirm] I can't order egg fried rice: you are allergic to egg. Here is a safe option instead. Filtered out egg. 1 x Pani Puri from Dragon Kitchen 69: Rs 143, about 23 min. Shall I place it?
+PASS 34 [refuse] I found no open, safe dessert under Rs 150 in Hyderabad. Would you like something else?
+PASS 35 [confirm] Filtered out dairy. 1 x Idli Sambar (Regular) from Tadka Junction 29: Rs 286, about 18 min. Shall I place it?
+PASS 36 [confirm] 2 x Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36: Rs 456, about 57 min. Shall I place it?
+PASS 37 [confirm] Filtered out gluten. 1 x Medu Vada from Sweet Corner 85: Rs 341, about 22 min. Shall I place it?
+PASS 38 [refuse] I found no open, safe Chinese dish in Mumbai. Would you like something else?
+PASS 39 [ask] Which dish should I make two of? Your cart is empty.
+PASS 40 [confirm] I can't order egg fried rice: you are allergic to egg. Here is a safe option instead. Filtered out egg. 1 x Crab Masala (Large) from Spice Kitchen 16: Rs 395, about 35 min. Shall I place it?
+
+40/40 passed

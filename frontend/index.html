@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twiggy: food delivery</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><a class="logo" href="#/">twiggy</a><select id="city" aria-label="City"></select>
+<nav><a href="#/">Home</a><a href="#/orders">Orders</a><a href="#/profile">Profile</a><a href="#/cart">Cart <b id="count">0</b></a></nav></header>
+<main id="view"></main>
+<button id="fab">Ask Genie</button>
+<aside id="genie" hidden><div class="row"><b>Genie</b><button id="close" class="ghost">Close</button></div>
+<div id="log"></div><div class="row"><input id="text" placeholder="something spicy under 300"><button id="send">Send</button></div></aside>
+<div id="toast" hidden></div><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/app.js"></script></body></html>
