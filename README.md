@@ -1,7 +1,7 @@
 # Twiggy Genie: order food from any AI assistant, over MCP
 
 ## Deploy on Vercel
-Set the Vercel project root directory to the repository root. `pyproject.toml` selects the FastAPI app in `backend/genie/app.py`; the root `requirements.txt` installs the backend dependencies.
+Set Vercel's Root Directory to `.` (the repository root) and leave the framework preset on FastAPI. `pyproject.toml` selects `backend.genie.app:app`; root `requirements.txt` installs the runtime dependencies and `.python-version` selects Python 3.12. Then redeploy the latest commit.
 
 The assistant can search and fill the cart, but **only the user can approve an order**, on the Twiggy web page. The MCP token cannot approve.
 
